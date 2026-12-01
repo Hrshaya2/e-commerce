@@ -19,7 +19,8 @@ export async function GET(
 ) {
   try {
     const { folder, filename } = await context.params;
-    const safeFolder = folder === 'icons' ? 'icons' : 'products';
+    const safeFolder =
+      folder === 'icons' ? 'icons' : folder === 'banners' ? 'banners' : 'products';
     const safeFilename = path.basename(filename);
 
     const baseUploadDir =

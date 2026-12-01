@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { formatLKR } from '@/lib/format';
-import { Megaphone, Tag, Trash2 } from 'lucide-react';
+import { BANNER_THEMES, resolveBannerTheme } from '@/lib/banner-themes';
+import { ImagePlus, Loader2, Megaphone, Tag, Trash2 } from 'lucide-react';
 
 interface CouponRow {
   id: string;
@@ -24,6 +25,7 @@ interface BannerRow {
   ctaText: string;
   ctaLink: string;
   imageUrl: string;
+  bgGradient?: string;
   isActive: boolean;
 }
 
@@ -52,6 +54,8 @@ export function AdminPromotionsClient({
   const [ctaText, setCtaText] = useState('Shop Deal');
   const [ctaLink, setCtaLink] = useState('/shop?flash=true');
   const [imageUrl, setImageUrl] = useState('');
+  const [bgGradient, setBgGradient] = useState(BANNER_THEMES[0].dbValue);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
 
   const createCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +97,25 @@ export function AdminPromotionsClient({
     }
   };
 
+  const handleBannerImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingBanner(true);
+    try {
+      const formData = new FormData();
+      formData.append('files', file);
+      formData.append('folder', 'banners');
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (res.ok && data.urls?.[0]) {
+        setImageUrl(data.urls[0]);
+      }
+    } finally {
+      setUploadingBanner(false);
+      e.target.value = '';
+    }
+  };
+
   const createBanner = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch('/api/banners', {
@@ -105,6 +128,7 @@ export function AdminPromotionsClient({
         ctaText,
         ctaLink,
         imageUrl,
+        bgGradient,
       }),
     });
     const data = await res.json();
@@ -113,6 +137,19 @@ export function AdminPromotionsClient({
       setBannerTitle('');
       setBannerSubtitle('');
       setImageUrl('');
+    }
+  };
+
+  const changeBannerTheme = async (id: string, nextBgGradient: string) => {
+    const res = await fetch('/api/banners', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, bgGradient: nextBgGradient }),
+    });
+    if (res.ok) {
+      setBanners((prev) =>
+        prev.map((b) => (b.id === id ? { ...b, bgGradient: nextBgGradient } : b))
+      );
     }
   };
 
@@ -303,13 +340,59 @@ export function AdminPromotionsClient({
                 className="rounded-xl border border-slate-200 px-3 py-2"
               />
             </div>
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="Hero Image URL (Optional)"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2"
-            />
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="Hero Image URL or upload from computer →"
+                className="flex-1 rounded-xl border border-slate-200 px-3 py-2"
+              />
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-700 hover:bg-slate-100 shrink-0">
+                {uploadingBanner ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <ImagePlus className="h-3.5 w-3.5" />
+                )}
+                Upload
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleBannerImageUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Banner Studio Theme
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {BANNER_THEMES.map((t) => {
+                  const selected = bgGradient === t.dbValue;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setBgGradient(t.dbValue)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition ${
+                        selected
+                          ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                      }`}
+                    >
+                      <span
+                        className="h-3 w-3 rounded-full ring-1 ring-black/15"
+                        style={{ background: t.swatch }}
+                      />
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <button
               type="submit"
               className="w-full rounded-xl bg-indigo-600 py-2.5 font-medium text-white hover:bg-indigo-700"
@@ -319,41 +402,62 @@ export function AdminPromotionsClient({
           </form>
 
           <div className="divide-y divide-slate-100">
-            {banners.map((b) => (
-              <div key={b.id} className="flex items-center justify-between gap-3 py-3 text-xs">
-                <div className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={b.imageUrl}
-                    alt={b.title}
-                    className="h-11 w-14 rounded-lg object-cover bg-slate-100 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="truncate font-medium text-slate-900">{b.title}</div>
-                    <div className="truncate text-[11px] text-slate-400">{b.ctaLink}</div>
+            {banners.map((b) => {
+              const currentTheme = resolveBannerTheme(b.bgGradient);
+              return (
+                <div key={b.id} className="flex items-center justify-between gap-3 py-3 text-xs">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={b.imageUrl}
+                      alt={b.title}
+                      className="h-11 w-14 rounded-lg object-cover bg-slate-100 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-slate-900">{b.title}</div>
+                      <div className="mt-1 flex items-center gap-1.5">
+                        {BANNER_THEMES.map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            title={`Switch theme to ${t.label}`}
+                            onClick={() => changeBannerTheme(b.id, t.dbValue)}
+                            style={{ background: t.swatch }}
+                            className={`h-3.5 w-3.5 rounded-full transition ${
+                              currentTheme.id === t.id
+                                ? 'ring-2 ring-slate-900 ring-offset-1 scale-110'
+                                : 'opacity-65 hover:opacity-100'
+                            }`}
+                          />
+                        ))}
+                        <span className="ml-1 truncate text-[10px] text-slate-400">
+                          {currentTheme.label}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleBanner(b.id, !b.isActive)}
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-medium ${
+                        b.isActive
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      {b.isActive ? 'Live' : 'Hidden'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteBanner(b.id)}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => toggleBanner(b.id, !b.isActive)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-medium ${
-                      b.isActive
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-slate-100 text-slate-500'
-                    }`}
-                  >
-                    {b.isActive ? 'Live' : 'Hidden'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteBanner(b.id)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

@@ -43,6 +43,7 @@ export async function PATCH(req: NextRequest) {
         ...(body.ctaText !== undefined ? { ctaText: body.ctaText } : {}),
         ...(body.ctaLink !== undefined ? { ctaLink: body.ctaLink } : {}),
         ...(body.imageUrl !== undefined ? { imageUrl: body.imageUrl } : {}),
+        ...(body.bgGradient !== undefined ? { bgGradient: body.bgGradient } : {}),
         ...(body.sortOrder !== undefined ? { sortOrder: Number(body.sortOrder) } : {}),
       },
     });

@@ -17,7 +17,8 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const folderRaw = String(formData.get('folder') || 'products');
-    const folder = folderRaw === 'icons' ? 'icons' : 'products';
+    const folder =
+      folderRaw === 'icons' ? 'icons' : folderRaw === 'banners' ? 'banners' : 'products';
 
     const files = formData.getAll('files').filter((f): f is File => f instanceof File);
     if (files.length === 0) {

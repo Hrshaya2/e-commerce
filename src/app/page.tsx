@@ -146,27 +146,41 @@ export default async function HomePage() {
         </div>
 
         {/* Promo Code Callout */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-900 px-6 py-4 text-slate-200">
-          <div className="flex items-center gap-3">
-            <Tag className="h-4 w-4 text-blue-400 shrink-0" />
-            <div className="text-xs sm:text-sm">
-              <span className="font-medium text-white">Member & Online Offer:</span> Use code{' '}
-              <code className="rounded bg-slate-800 border border-slate-700 px-2 py-0.5 font-mono text-xs text-white">
-                DEALZ10
-              </code>{' '}
-              for 10% off orders above LKR 10,000, or{' '}
-              <code className="rounded bg-slate-800 border border-slate-700 px-2 py-0.5 font-mono text-xs text-white">
-                WELCOME500
-              </code>{' '}
-              for LKR 500 off.
+        <div
+          style={{
+            background: 'linear-gradient(120deg, #070d1d 0%, #0f1d3d 55%, #0b1224 100%)',
+          }}
+          className="relative overflow-hidden rounded-2xl px-6 py-5 text-slate-200 ring-1 ring-white/10 shadow-lg"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-blue-500/20 blur-2xl"
+          />
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/15 text-blue-300">
+                <Tag className="h-4 w-4" />
+              </div>
+              <div className="text-xs sm:text-sm leading-relaxed">
+                <span className="font-semibold text-white">Online Member Perks:</span>{' '}
+                Apply{' '}
+                <code className="mx-0.5 rounded-md border border-blue-400/30 bg-blue-500/15 px-2 py-0.5 font-mono text-xs font-medium text-blue-200">
+                  DEALZ10
+                </code>{' '}
+                for 10% off orders above LKR 10,000, or{' '}
+                <code className="mx-0.5 rounded-md border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-medium text-emerald-200">
+                  WELCOME500
+                </code>{' '}
+                for instant LKR 500 off at checkout.
+              </div>
             </div>
+            <Link
+              href="/shop"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-medium text-slate-950 shadow-sm transition hover:bg-blue-50"
+            >
+              Shop Catalog <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
-          <Link
-            href="/shop"
-            className="rounded-lg bg-white px-4 py-2 text-xs font-medium text-slate-950 hover:bg-slate-100 transition"
-          >
-            Shop Catalog →
-          </Link>
         </div>
       </section>
 
