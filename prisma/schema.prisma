@@ -199,3 +199,9 @@ model StoreSetting {
   codEnabled            Boolean  @default(true)
   updatedAt             DateTime @updatedAt
 }
+
+model SiteConfig {
+  key       String @id
+  value     String
+  updatedAt String
+}
