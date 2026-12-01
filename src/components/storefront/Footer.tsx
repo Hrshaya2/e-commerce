@@ -272,21 +272,23 @@ export function Footer({ siteData = DEFAULT_STORE_SETTINGS }: { siteData?: Store
           </div>
         </div>
 
-        {/* Bottom Copyright & Policies */}
+        {/* Bottom Copyright & Compliance Policies */}
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {siteData.copyrightText}
           </p>
-          <div className="flex flex-wrap items-center gap-4 text-slate-400">
-            <Link href="/warranty" className="hover:text-white transition">
-              Warranty & Returns Policy
+          <div className="flex flex-wrap items-center gap-3 text-slate-400">
+            <Link href="/privacy-policy" className="hover:text-white transition">
+              Privacy Policy
             </Link>
             <span>·</span>
-            <Link href="/track-order" className="hover:text-white transition">
-              Island-Wide Delivery Info
+            <Link href="/terms" className="hover:text-white transition">
+              Terms &amp; Conditions
             </Link>
             <span>·</span>
-            <span>100% Genuine Electronics</span>
+            <Link href="/refund-policy" className="hover:text-white transition">
+              Refund &amp; Warranty Policy
+            </Link>
           </div>
         </div>
       </div>

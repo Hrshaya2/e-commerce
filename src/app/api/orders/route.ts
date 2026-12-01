@@ -118,20 +118,18 @@ export async function POST(req: NextRequest) {
     const codFee = paymentMethod === 'COD' ? COD_SURCHARGE : 0;
     const totalAmount = Math.max(0, subtotal - discountAmount + shippingFee + codFee);
 
-    const isBnpl = ['KOKO', 'MINTPAY', 'PAYZY'].includes(paymentMethod);
-    const isCard = paymentMethod === 'CARD' || paymentMethod === 'POS_CASH';
+    const isOnlineGateway = ['KOKO', 'MINTPAY', 'PAYZY', 'CARD'].includes(paymentMethod);
+    const isPosPaid = paymentMethod === 'POS_CASH';
 
     const paymentStatus =
       overridePaymentStatus ||
-      (isBnpl || isCard
+      (isPosPaid
         ? 'PAID'
         : paymentMethod === 'BANK_TRANSFER' && bankSlipNote
           ? 'SLIP_UPLOADED'
           : 'PENDING');
 
-    const bnplReference = isBnpl
-      ? `${paymentMethod}-TXN-${Math.floor(100000 + Math.random() * 900000)}`
-      : null;
+    const bnplReference = null;
 
     const orderNumber = `ED-2026-${Math.floor(1004 + Math.random() * 8995)}`;
 
@@ -156,7 +154,7 @@ export async function POST(req: NextRequest) {
           paymentStatus,
           bnplReference,
           bankSlipNote: bankSlipNote || null,
-          status: overrideStatus || (isBnpl || isCard ? 'CONFIRMED' : 'PENDING'),
+          status: overrideStatus || (isPosPaid ? 'CONFIRMED' : 'PENDING'),
           items: {
             create: preparedItems,
           },
@@ -174,7 +172,10 @@ export async function POST(req: NextRequest) {
       return created;
     });
 
-    return NextResponse.json({ order }, { status: 201 });
+    return NextResponse.json(
+      { order, requiresGatewayPayment: isOnlineGateway && !overridePaymentStatus },
+      { status: 201 }
+    );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Order creation failed';
     return NextResponse.json({ error: message }, { status: 500 });
